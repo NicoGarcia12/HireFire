@@ -1,7 +1,10 @@
 # Plantilla de agentes-ia publicada en este repo por `eng sync` (reset de workflows de protección de main):
 # develop -> release/<semver> -> rama default (main/master).
-# GITHUB_TOKEN puede disparar workflow_dispatch: ejecutamos la validación real
-# de pr-origin sobre la rama release, sin PAT ni estados verdes sintéticos.
+# GITHUB_TOKEN no dispara pull_request ni push, pero sí workflow_dispatch: ejecutamos la
+# validación real de pr-origin sobre la rama release, sin PAT ni estados verdes sintéticos.
+# Los demás checks requeridos del repo se suman con una línea exacta en su workflow, que
+# además debe declarar workflow_dispatch sin inputs obligatorios:
+#   # cut-release: dispatch
 name: Cut Release
 
 on:
@@ -154,3 +157,10 @@ jobs:
             --body "Changelog generado con git-cliff a partir de los PRs mergeados a develop desde la release anterior. Revisar antes de mergear: se publican el tag y el Release $NEXT.")"
           # El dispatch ejecuta el check en el SHA de release, no en el de la rama default.
           gh workflow run pr-origin-check.yml --ref "release/$VERSION" -f "pr_number=${PR_URL##*/}"
+          # Workflows de develop que optaron con la línea marcador: corren sobre el mismo SHA.
+          for WORKFLOW in .github/workflows/*.yml .github/workflows/*.yaml; do
+            [ -f "$WORKFLOW" ] || continue
+            [ "${WORKFLOW##*/}" != pr-origin-check.yml ] || continue
+            grep -Eq '^# cut-release: dispatch[[:space:]]*$' "$WORKFLOW" || continue
+            gh workflow run "${WORKFLOW##*/}" --ref "release/$VERSION"
+          done
