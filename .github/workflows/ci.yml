@@ -1,9 +1,13 @@
+# Cut Release ejecuta este workflow sobre release/<semver>: el PR de release se abre con
+# GITHUB_TOKEN y por eso no dispara pull_request ni push.
+# cut-release: dispatch
 name: CI
 
 on:
   push:
     branches: [main, develop]
   pull_request:
+  workflow_dispatch: {}
 
 jobs:
   frontend:

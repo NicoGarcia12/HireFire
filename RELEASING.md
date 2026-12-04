@@ -18,7 +18,7 @@ Todo el trabajo (features, fixes) se ramifica y mergea contra `develop`. `main` 
    - Crea la rama `release/X.Y.Z`, ya con el número puesto.
    - Genera/actualiza `CHANGELOG.md` (formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)), separado en `Added` / `Fixed` / `Changed` / etc.
    - Bumpea la versión en `backend/package.json` y `frontend/package.json`.
-   - Abre el PR `release/X.Y.Z → main`.
+   - Abre el PR `release/X.Y.Z → main` y dispara el CI sobre esa rama, para que el PR muestre los checks requeridos.
 3. Revisá el PR (podés editar el `CHANGELOG.md` a mano si algo quedó raro) y mergealo cuando quieras.
 
 ## Qué pasa al mergear el release
